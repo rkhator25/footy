@@ -1,0 +1,31 @@
+.stMainBlockContainer {padding: 3.8rem 4% 4rem; max-width: 1540px}
+[data-testid=stSidebar] {border-right:1px solid #dde5ea}
+[data-testid=stSidebar] [data-testid=stMarkdownContainer] p {font-size:14px}
+.brand {display:flex;align-items:center;gap:12px;font-size:23px;font-weight:800;letter-spacing:-1px;margin-bottom:28px}
+.brand i {width:23px;height:31px;background:#ffcf48;transform:rotate(12deg);border-radius:4px;box-shadow:-5px 4px #123248}
+.kicker {font:bold 11px Arial;letter-spacing:1.8px;color:#087965;text-transform:uppercase}
+.banner {background:linear-gradient(108deg,#10293f 40%,#095c59);position:relative;overflow:hidden;padding:26px 30px;border-radius:16px;color:white}
+.banner .kicker {color:#75ebce}
+.banner h1 {font:750 clamp(26px,3vw,44px)/1.15 Arial;letter-spacing:-1.6px;color:white;padding:10px 0}
+.banner p {color:#d1e3e7;margin:0;font-size:15px}
+.pitch {position:absolute;right:-42px;top:-10px;width:298px;height:186px;border:2px solid;border-radius:4px;color:#8bf4cd44;transform:rotate(-18deg);background:repeating-linear-gradient(90deg,#caffed09 0 30px,transparent 30px 60px)}
+.pitch:before,.pitch:after,.pitch i,.pitch b {content:"";position:absolute;border:2px solid}
+.pitch:before {inset:30% -2px 30% 83%}
+.pitch:after {inset:30% 83% 30% -2px}
+.pitch i {inset:0 50% 0 auto;border-width:1px}
+.pitch b {inset:32% 39%;border-radius:50%}
+[role=tablist] {gap:24px}
+[role=tab] p {font-weight:600}
+[data-testid=stMetric], [data-testid=stVerticalBlockBorderWrapper], .panel {background:white;border:1px solid #dde5ea;border-radius:14px;padding:18px 21px}
+[data-testid=stMetricLabel] p {font-weight:600;color:#51677a}
+[data-testid=stMetricValue] {font:bold 32px Arial;letter-spacing:-1px;margin-top:5px}
+.panel {padding:23px;line-height:1.52}
+.panel strong {display:block;font:bold 23px/1.2 Arial;letter-spacing:-.6px;margin:13px 0}
+.panel p {font-size:15px;color:#496074}
+.panel hr {margin:20px 0;border-color:#e6eef0}
+@media(max-width:1250px){.pitch{display:none}}
+@media(max-width:768px){.banner{padding:20px}.st-key-totals [data-testid=stColumn]{min-width:45%!important;flex:1 1 45%!important}.st-key-totals [data-testid=stMetric]{padding:12px}}
+.banner h1 {margin:0}
+.st-key-trend, .st-key-stage {background:white;border-radius:14px}
+.panel p:last-child {margin-bottom:0}
+.panel {min-height:375px}

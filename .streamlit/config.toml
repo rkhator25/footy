@@ -1,0 +1,8 @@
+[theme]
+base = "light"
+primaryColor = "#087965"
+backgroundColor = "#f3f6f8"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#132b40"
+borderColor = "#dde5ea"
+chartCategoricalColors = ["#008675", "#6356ce", "#e59031", "#3477ac", "#ca526e"]

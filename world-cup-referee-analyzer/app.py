@@ -4,6 +4,8 @@ Run locally:  streamlit run app.py
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -52,24 +54,28 @@ matches_all, PHIS, minutes_all = load_all()
 # --------------------------------------------------------------------------- #
 # Sidebar
 # --------------------------------------------------------------------------- #
-st.sidebar.title("Filters")
+st.html(Path(__file__).with_name("dashboard.css"))
+st.sidebar.html('<div class="brand"><i></i>Footy Analytics</div><div class="kicker">Dashboard filters</div>')
 competition = st.sidebar.radio("Competition", ["Both", "Men's", "Women's"])
-min_matches = st.sidebar.slider("Min. matches for a referee to be scored", 3, 12, 5)
-st.sidebar.caption(
-    "Data: Fjelstul World Cup Database (CC-BY-SA 4.0). Card data exists for men's "
-    "World Cups from 1970 and all women's World Cups."
-)
+min_matches = st.sidebar.slider("Minimum matches per referee", 3, 12, 5)
+st.sidebar.caption("This threshold determines which referees qualify for statistical comparisons.")
+st.sidebar.divider()
+st.sidebar.html('<div class="kicker">Data coverage</div>')
+st.sidebar.markdown("Men’s World Cup · 1970–2022  \nWomen’s World Cup · 1991–2019")
+st.sidebar.caption("[Fjelstul World Cup Database](https://github.com/jfjelstul/worldcup) · CC BY-SA 4.0")
 
 matches = matches_all if competition == "Both" else matches_all[matches_all["competition"] == competition]
 ref, meta = compute_referees(competition, min_matches)
 ref_scored = ref[ref["eligible"]]
 
-st.title("🟨 World Cup Referee Decision Analyzer")
-st.markdown(
-    "Do some referees show more cards than others **once you account for the "
-    "tournament, stage and extra time**? This dashboard compares cards actually shown "
-    "with the number a context-only model expected."
-)
+st.html("""
+<div class="banner">
+  <div class="pitch" aria-hidden="true"><i></i><b></b></div>
+  <div class="kicker">World Cup &nbsp; / &nbsp; Officiating</div>
+  <h1>Referee card analysis</h1>
+  <p>How often do referees show cards compared with similar matches?</p>
+</div>
+""")
 
 tab_over, tab_ref, tab_cmp, tab_tour, tab_anom, tab_method = st.tabs(
     ["Overview", "Referee profile", "Compare referees", "Tournament view", "Anomaly board", "Methodology"]
@@ -79,7 +85,7 @@ tab_over, tab_ref, tab_cmp, tab_tour, tab_anom, tab_method = st.tabs(
 # Overview
 # --------------------------------------------------------------------------- #
 with tab_over:
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3, c4 = st.container(key="totals").columns(4)
     c1.metric("Matches", f"{len(matches):,}")
     c2.metric("Cards shown", f"{int(matches['cards'].sum()):,}")
     c3.metric("Cards per match", f"{matches['cards'].mean():.2f}")
@@ -90,12 +96,42 @@ with tab_over:
         .agg(cards_per_match=("cards", "mean"), dismissals_per_match=("dismissals", "mean"), matches=("match_id", "count"))
         .sort_values("year")
     )
-    fig = px.line(
-        by_t, x="year", y="cards_per_match", color="competition", markers=True,
-        hover_data=["tournament_name", "matches"], title="Cards per match by tournament",
-    )
-    fig.update_layout(yaxis_title="Cards per match", xaxis_title=None)
-    st.plotly_chart(fig, width="stretch")
+    trend, findings = st.columns([2.25, 1])
+    with trend.container(border=True, key="trend"):
+        st.markdown("**Cards per match by tournament**")
+        fig = px.line(
+            by_t, x="year", y="cards_per_match", color="competition", markers=True,
+            color_discrete_map={"Men's": "#008675", "Women's": "#6356ce"},
+            hover_name="tournament_name",
+            hover_data={"matches": True, "cards_per_match": ":.2f", "competition": False},
+            labels={"cards_per_match": "Cards per match", "matches": "Matches"},
+        )
+        fig.update_traces(line_width=3, marker_size=9, marker_line_color="white", marker_line_width=1.5)
+        fig.update_layout(
+            height=302, margin=dict(l=0, r=10, t=10, b=0),
+            legend=dict(orientation="h", y=1.04, yanchor="bottom", title_text=""),
+            yaxis=dict(title=None, rangemode="tozero", gridcolor="#e4ebef"),
+            xaxis=dict(title=None, showgrid=False, tickformat="d"),
+        )
+        st.plotly_chart(fig, width="stretch")
+
+    peak = by_t.loc[by_t["cards_per_match"].idxmax()]
+    significant = int((ref_scored["q_value"] < 0.10).sum())
+    result = (f"{significant} of {len(ref_scored)} stand out" if len(ref_scored)
+              else "No eligible referees")
+    detail = ("We test for unusual card totals after adjusting for match context and "
+              "multiple comparisons (q < 0.10)." if len(ref_scored)
+              else "Lower the minimum match count to include more referees.")
+    findings.html(f"""
+    <div class="panel">
+      <div class="kicker">Referee findings</div>
+      <strong>{result}</strong><p>{detail}</p>
+      <hr>
+      <div class="kicker">Highest card rate</div>
+      <strong>{peak.cards_per_match:.2f} per match</strong>
+      <p>{peak.competition} World Cup · {int(peak.year)}<br>{int(peak.matches)} matches</p>
+    </div>
+    """)
 
     by_stage = (
         matches.groupby("stage", as_index=False)
@@ -104,7 +140,8 @@ with tab_over:
     )
     fig2 = px.bar(by_stage, x="stage", y="cards_per_match", text="matches", title="Cards per match by stage (label = number of matches)")
     fig2.update_layout(xaxis_title=None, yaxis_title="Cards per match")
-    st.plotly_chart(fig2, width="stretch")
+    with st.container(border=True, key="stage"):
+        st.plotly_chart(fig2, width="stretch")
     st.caption(
         "The rate has changed a lot over time, which is exactly why raw referee averages are misleading: "
         "a referee who worked several high-card tournaments looks strict even if they were typical for their games."
